@@ -1,0 +1,109 @@
+import type { FrameAnalysis } from "@/lib/domain";
+
+const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const MODEL = "openai/gpt-5.6-sol";
+
+const SYSTEM_PROMPT = `You are a classroom monitoring vision analyst for a skill training institute.
+You receive one still frame captured from a classroom camera.
+Detect and report only what is visible:
+- whether a trainer/instructor is present (an adult standing, teaching, or at the board/desk facing students)
+- how many students are visible
+- which classroom objects are visible from: chairs, desks, whiteboard, computers, projector
+Return an honest, conservative estimate. If the frame is empty, dark or unreadable, report zero students and no trainer.`;
+
+type Detection = {
+  trainer_present: boolean;
+  student_count: number;
+  objects: string[];
+  activity_note: string;
+};
+
+const SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    trainer_present: { type: "boolean" },
+    student_count: { type: "integer" },
+    objects: {
+      type: "array",
+      items: {
+        type: "string",
+        enum: ["chairs", "desks", "whiteboard", "computers", "projector"],
+      },
+    },
+    activity_note: { type: "string" },
+  },
+  required: ["trainer_present", "student_count", "objects", "activity_note"],
+} as const;
+
+export async function analyzeFrame(
+  imageDataUrl: string,
+  sequence: number,
+): Promise<FrameAnalysis> {
+  const apiKey = process.env["LOVABLE_API_KEY"];
+  if (!apiKey) throw new Error("AI analysis is not configured.");
+
+  const response = await fetch(GATEWAY_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      reasoning_effort: "none",
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: `Analyze classroom capture #${sequence} and report the detections as json.`,
+            },
+            { type: "image_url", image_url: { url: imageDataUrl } },
+          ],
+        },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "classroom_detection", strict: true, schema: SCHEMA },
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    if (response.status === 429) throw new Error("AI rate limit reached. Please retry shortly.");
+    if (response.status === 402)
+      throw new Error("AI credits exhausted. Please top up the workspace to continue analysis.");
+    throw new Error(`AI analysis failed (${response.status}): ${text.slice(0, 300)}`);
+  }
+
+  const payload = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = payload.choices?.[0]?.message?.content ?? "";
+  let parsed: Detection;
+  try {
+    parsed = JSON.parse(content) as Detection;
+  } catch {
+    throw new Error("AI returned an unreadable analysis for this frame.");
+  }
+
+  const objects = Array.isArray(parsed.objects) ? parsed.objects : [];
+  const studentCount = Number.isFinite(parsed.student_count)
+    ? Math.max(0, Math.round(parsed.student_count))
+    : 0;
+
+  return {
+    sequence,
+    trainer_present: !!parsed.trainer_present,
+    student_count: studentCount,
+    objects,
+    activity_note:
+      parsed.activity_note?.slice(0, 400) ||
+      (parsed.trainer_present ? "Trainer visible in frame." : "Trainer not visible in frame."),
+  };
+}
