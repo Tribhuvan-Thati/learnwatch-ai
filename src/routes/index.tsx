@@ -33,7 +33,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const { session, roleContext } = useAuth();
   const [role, setRole] = useState<AppRole>("inspecting_officer");
-  const [email, setEmail] = useState(DEMO_ACCOUNTS[0].email);
+  const [email, setEmail] = useState(DEMO_ACCOUNTS[0]?.email ?? "");
   const [password, setPassword] = useState(DEMO_PASSWORD);
 
   useEffect(() => {
