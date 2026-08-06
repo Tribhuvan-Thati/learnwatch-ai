@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Camera, Users, UserCheck } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, CheckCircle2, Camera, Download, Loader2, Users, UserCheck } from "lucide-react";
+import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, StatCard, EmptyState } from "@/components/StatCard";
 import { FlagBadge } from "@/components/FlagBadge";
+import { generateReportPdf } from "@/lib/report-pdf";
+
 
 export const Route = createFileRoute("/_authenticated/reports/$reportId")({
   component: ReportDetailPage,
