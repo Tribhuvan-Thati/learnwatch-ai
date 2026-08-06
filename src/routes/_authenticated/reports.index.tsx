@@ -40,6 +40,7 @@ function ReportsPage() {
               <th className="px-4 py-3">Avg attendance</th>
               <th className="px-4 py-3">Score</th>
               <th className="px-4 py-3">Flag</th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
@@ -60,8 +61,18 @@ function ReportsPage() {
                 <td className="px-4 py-3">
                   <FlagBadge flag={report.flag} size="sm" />
                 </td>
+                <td className="px-4 py-3 text-right">
+                  <Link
+                    to="/reports/$reportId"
+                    params={{ reportId: report.id }}
+                    className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                  >
+                    View report
+                  </Link>
+                </td>
               </tr>
             ))}
+
           </tbody>
         </table>
       </div>
