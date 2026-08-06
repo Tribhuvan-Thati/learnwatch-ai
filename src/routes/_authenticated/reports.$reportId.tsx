@@ -85,11 +85,50 @@ function ReportDetailPage() {
   const { report, frames, signed } = data;
   const classroom = report.classrooms as { name: string; capacity: number } | null;
   const institute = report.institutes as { name: string; city: string } | null;
+  const department = report.departments as { name: string; code: string } | null;
   const session = report.sessions as {
     trainer_name: string;
     topic: string | null;
     session_date: string;
   } | null;
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await generateReportPdf({
+        classroomName: classroom?.name ?? "Classroom",
+        instituteName: institute?.name ?? "Institute",
+        departmentName: department?.name ?? "Department",
+        trainerName: session?.trainer_name ?? "—",
+        topic: session?.topic ?? null,
+        reportDate: report.report_date,
+        flag: report.flag,
+        performanceScore: report.performance_score,
+        trainerPresencePct: Number(report.trainer_presence_pct),
+        avgAttendance: Number(report.avg_attendance),
+        minAttendance: report.min_attendance,
+        maxAttendance: report.max_attendance,
+        objectsDetected: report.objects_detected ?? [],
+        activitySummary: report.activity_summary,
+        aiRemarks: report.ai_remarks,
+        reasons: report.reasons ?? [],
+        frames: frames.map((frame) => ({
+          sequence: frame.sequence,
+          captured_at: frame.captured_at,
+          trainer_present: frame.trainer_present,
+          student_count: frame.student_count,
+          objects: (frame.objects as string[]) ?? [],
+          activity_note: frame.activity_note,
+          imageUrl: signed[frame.sequence],
+        })),
+      });
+      toast.success("Report PDF downloaded");
+    } catch {
+      toast.error("Could not generate the PDF. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div>
@@ -100,12 +139,28 @@ function ReportDetailPage() {
         <ArrowLeft className="size-4" /> Back to reports
       </Link>
 
-      <PageHeader
-        title={`${classroom?.name ?? "Classroom"} · ${report.report_date}`}
-        subtitle={`${institute?.name ?? ""} · Trainer ${session?.trainer_name ?? "—"}${
-          session?.topic ? ` · ${session.topic}` : ""
-        }`}
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PageHeader
+          title={`${classroom?.name ?? "Classroom"} · ${report.report_date}`}
+          subtitle={`${institute?.name ?? ""} · Trainer ${session?.trainer_name ?? "—"}${
+            session?.topic ? ` · ${session.topic}` : ""
+          }`}
+        />
+        <button
+          onClick={handleDownload}
+          disabled={downloading}
+          className="gradient-brand inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        >
+          {downloading ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <Download className="size-4" />
+          )}
+          {downloading ? "Preparing PDF…" : "Download PDF"}
+        </button>
+      </div>
+
+
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
