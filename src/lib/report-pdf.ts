@@ -59,7 +59,15 @@ async function toDataUrl(url: string): Promise<{ data: string; w: number; h: num
   }
 }
 
-export async function generateReportPdf(input: ReportPdfInput): Promise<void> {
+export type ImageLoader = (
+  url: string,
+) => Promise<{ data: string; w: number; h: number } | null>;
+
+export async function buildReportPdf(
+  input: ReportPdfInput,
+  loadImage: ImageLoader = toDataUrl,
+): Promise<{ doc: jsPDF; fileName: string }> {
+
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
