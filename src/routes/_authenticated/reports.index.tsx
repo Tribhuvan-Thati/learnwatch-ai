@@ -1,13 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, EmptyState } from "@/components/StatCard";
 import { FlagBadge } from "@/components/FlagBadge";
 
-export const Route = createFileRoute("/_authenticated/reports")({
+export const Route = createFileRoute("/_authenticated/reports/")({
   component: ReportsPage,
 });
+
 
 function ReportsPage() {
   const { data, isLoading } = useQuery({
@@ -39,6 +40,7 @@ function ReportsPage() {
               <th className="px-4 py-3">Avg attendance</th>
               <th className="px-4 py-3">Score</th>
               <th className="px-4 py-3">Flag</th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
@@ -59,8 +61,18 @@ function ReportsPage() {
                 <td className="px-4 py-3">
                   <FlagBadge flag={report.flag} size="sm" />
                 </td>
+                <td className="px-4 py-3 text-right">
+                  <Link
+                    to="/reports/$reportId"
+                    params={{ reportId: report.id }}
+                    className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                  >
+                    View report
+                  </Link>
+                </td>
               </tr>
             ))}
+
           </tbody>
         </table>
       </div>
