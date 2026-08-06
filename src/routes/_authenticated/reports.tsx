@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,7 @@ import { FlagBadge } from "@/components/FlagBadge";
 export const Route = createFileRoute("/_authenticated/reports")({
   component: ReportsPage,
 });
+
 
 function ReportsPage() {
   const { data, isLoading } = useQuery({
