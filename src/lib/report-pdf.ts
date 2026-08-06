@@ -277,5 +277,11 @@ export async function buildReportPdf(
   }
 
   const safe = `${input.classroomName}-${input.reportDate}`.replace(/[^a-z0-9]+/gi, "-");
-  doc.save(`classwatch-report-${safe.toLowerCase()}.pdf`);
+  return { doc, fileName: `classwatch-report-${safe.toLowerCase()}.pdf` };
+}
+
+export async function generateReportPdf(input: ReportPdfInput): Promise<void> {
+  const { doc, fileName } = await buildReportPdf(input);
+  doc.save(fileName);
+
 }
