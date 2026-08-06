@@ -202,7 +202,7 @@ export async function buildReportPdf(
   for (let i = 0; i < input.frames.length; i += cols) {
     const row = input.frames.slice(i, i + cols);
     const loaded = await Promise.all(
-      row.map((frame) => (frame.imageUrl ? toDataUrl(frame.imageUrl) : Promise.resolve(null))),
+      row.map((frame) => (frame.imageUrl ? loadImage(frame.imageUrl) : Promise.resolve(null))),
     );
 
     const noteLines = row.map(
