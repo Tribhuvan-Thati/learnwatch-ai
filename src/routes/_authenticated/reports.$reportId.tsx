@@ -33,6 +33,9 @@ export const Route = createFileRoute("/_authenticated/reports/$reportId")({
 
 function ReportDetailPage() {
   const { reportId } = Route.useParams();
+  const [downloading, setDownloading] = useState(false);
+
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["report-detail", reportId],
