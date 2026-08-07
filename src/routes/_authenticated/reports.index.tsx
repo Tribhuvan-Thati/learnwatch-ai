@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, EmptyState } from "@/components/StatCard";
 import { FlagBadge } from "@/components/FlagBadge";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/reports/")({
   component: ReportsPage,
@@ -11,6 +14,10 @@ export const Route = createFileRoute("/_authenticated/reports/")({
 
 
 function ReportsPage() {
+  const { roleContext } = useAuth();
+  const isOfficer = roleContext?.role === "inspecting_officer";
+  const queryClient = useQueryClient();
+
   const { data, isLoading } = useQuery({
     queryKey: ["reports-list"],
     queryFn: async () => {
@@ -25,7 +32,23 @@ function ReportsPage() {
     },
   });
 
+  const deleteReport = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("reports")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Report deleted for all users");
+      queryClient.invalidateQueries();
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
   if (isLoading) return <EmptyState title="Loading reports…" />;
+
 
   return (
     <div>
@@ -61,15 +84,36 @@ function ReportsPage() {
                 <td className="px-4 py-3">
                   <FlagBadge flag={report.flag} size="sm" />
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <Link
-                    to="/reports/$reportId"
-                    params={{ reportId: report.id }}
-                    className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
-                  >
-                    View report
-                  </Link>
+                <td className="px-4 py-3">
+                  <div className="flex items-center justify-end gap-2">
+                    <Link
+                      to="/reports/$reportId"
+                      params={{ reportId: report.id }}
+                      className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                    >
+                      View report
+                    </Link>
+                    {isOfficer ? (
+                      <button
+                        type="button"
+                        disabled={deleteReport.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "Delete this report? It will be hidden from every login, including the institute head and trainer.",
+                            )
+                          ) {
+                            deleteReport.mutate(report.id);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/40 px-3 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
+                      >
+                        <Trash2 className="size-3.5" /> Delete
+                      </button>
+                    ) : null}
+                  </div>
                 </td>
+
               </tr>
             ))}
 

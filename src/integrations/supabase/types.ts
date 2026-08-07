@@ -248,6 +248,7 @@ export type Database = {
           avg_attendance: number
           classroom_id: string
           created_at: string
+          deleted_at: string | null
           department_id: string
           flag: Database["public"]["Enums"]["flag_color"]
           id: string
@@ -267,6 +268,7 @@ export type Database = {
           avg_attendance?: number
           classroom_id: string
           created_at?: string
+          deleted_at?: string | null
           department_id: string
           flag?: Database["public"]["Enums"]["flag_color"]
           id?: string
@@ -286,6 +288,7 @@ export type Database = {
           avg_attendance?: number
           classroom_id?: string
           created_at?: string
+          deleted_at?: string | null
           department_id?: string
           flag?: Database["public"]["Enums"]["flag_color"]
           id?: string
