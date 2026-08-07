@@ -1,13 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Building2, ChevronDown, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { ensureDemoUsers } from "@/lib/demo.functions";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, ROLE_LABEL, homePathFor, type AppRole } from "@/lib/domain";
+import {
+  DEMO_INSTITUTES,
+  DEMO_PASSWORD,
+  OFFICER_ACCOUNT,
+  homePathFor,
+} from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
