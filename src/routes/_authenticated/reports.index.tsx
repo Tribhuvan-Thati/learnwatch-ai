@@ -84,15 +84,36 @@ function ReportsPage() {
                 <td className="px-4 py-3">
                   <FlagBadge flag={report.flag} size="sm" />
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <Link
-                    to="/reports/$reportId"
-                    params={{ reportId: report.id }}
-                    className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
-                  >
-                    View report
-                  </Link>
+                <td className="px-4 py-3">
+                  <div className="flex items-center justify-end gap-2">
+                    <Link
+                      to="/reports/$reportId"
+                      params={{ reportId: report.id }}
+                      className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                    >
+                      View report
+                    </Link>
+                    {isOfficer ? (
+                      <button
+                        type="button"
+                        disabled={deleteReport.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "Delete this report? It will be hidden from every login, including the institute head and trainer.",
+                            )
+                          ) {
+                            deleteReport.mutate(report.id);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/40 px-3 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
+                      >
+                        <Trash2 className="size-3.5" /> Delete
+                      </button>
+                    ) : null}
+                  </div>
                 </td>
+
               </tr>
             ))}
 
