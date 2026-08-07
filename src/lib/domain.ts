@@ -104,7 +104,25 @@ export function computeReport(
   const minAttendance = counts.length ? Math.min(...counts) : 0;
 
   const detected = new Set<string>();
-  frames.forEach((f) => f.objects.forEach((o) => detected.add(o.toLowerCase())));
+  const ALIAS: Record<string, string> = {
+    tables: "desks",
+    table: "desks",
+    desk: "desks",
+    chair: "chairs",
+    blackboard: "whiteboard",
+    board: "whiteboard",
+    laptops: "computers",
+    laptop: "computers",
+    computer: "computers",
+    screen: "projector",
+    tv: "projector",
+  };
+  frames.forEach((f) =>
+    f.objects.forEach((o) => {
+      const key = o.toLowerCase().trim();
+      detected.add(ALIAS[key] ?? key);
+    }),
+  );
   if (presentFrames > 0) detected.add("trainer");
   if (avgAttendance > 0) detected.add("students");
 
