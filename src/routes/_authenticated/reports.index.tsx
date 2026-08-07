@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, EmptyState } from "@/components/StatCard";
 import { FlagBadge } from "@/components/FlagBadge";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/reports/")({
   component: ReportsPage,
@@ -11,6 +14,10 @@ export const Route = createFileRoute("/_authenticated/reports/")({
 
 
 function ReportsPage() {
+  const { roleContext } = useAuth();
+  const isOfficer = roleContext?.role === "inspecting_officer";
+  const queryClient = useQueryClient();
+
   const { data, isLoading } = useQuery({
     queryKey: ["reports-list"],
     queryFn: async () => {
@@ -25,7 +32,23 @@ function ReportsPage() {
     },
   });
 
+  const deleteReport = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("reports")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Report deleted for all users");
+      queryClient.invalidateQueries();
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
   if (isLoading) return <EmptyState title="Loading reports…" />;
+
 
   return (
     <div>
