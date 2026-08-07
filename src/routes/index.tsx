@@ -37,8 +37,10 @@ export const Route = createFileRoute("/")({
 function LoginPage() {
   const navigate = useNavigate();
   const { session, roleContext } = useAuth();
-  const [role, setRole] = useState<AppRole>("inspecting_officer");
-  const [email, setEmail] = useState(DEMO_ACCOUNTS[0]?.email ?? "");
+  const [email, setEmail] = useState(OFFICER_ACCOUNT.email);
+  const [instituteOpen, setInstituteOpen] = useState(false);
+  const [openInstitute, setOpenInstitute] = useState<string | null>(null);
+  const [trainerOpen, setTrainerOpen] = useState<string | null>(null);
   const [password, setPassword] = useState(DEMO_PASSWORD);
 
   useEffect(() => {
