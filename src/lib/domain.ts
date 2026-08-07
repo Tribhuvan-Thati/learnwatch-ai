@@ -41,6 +41,64 @@ export const DEMO_ACCOUNTS: Array<{
   },
 ];
 
+export const OFFICER_ACCOUNT = {
+  email: "officer@monitor.gov",
+  name: "Arjun Mehta",
+  hint: "National view · monitors both institutes",
+};
+
+export type DemoTrainer = { department: string; classroom: string; email: string; name: string };
+export type DemoInstitute = {
+  id: string;
+  name: string;
+  city: string;
+  head: { email: string; name: string };
+  trainers: DemoTrainer[];
+};
+
+export const DEMO_INSTITUTES: DemoInstitute[] = [
+  {
+    id: "10000000-0000-0000-0000-000000000001",
+    name: "Hyderabad Training Institute",
+    city: "Hyderabad",
+    head: { email: "head.hyd@monitor.gov", name: "Dr. Lakshmi Rao" },
+    trainers: [
+      {
+        department: "Computer Science and Engineering Department",
+        classroom: "CSE Lab 1",
+        email: "trainer.hyd.cse@monitor.gov",
+        name: "Ravi Kumar",
+      },
+      {
+        department: "Civil Department",
+        classroom: "Civil Studio A",
+        email: "trainer.hyd.civil@monitor.gov",
+        name: "Sneha Iyer",
+      },
+    ],
+  },
+  {
+    id: "10000000-0000-0000-0000-000000000002",
+    name: "Delhi Training Institute",
+    city: "New Delhi",
+    head: { email: "head.del@monitor.gov", name: "Dr. Neha Bansal" },
+    trainers: [
+      {
+        department: "Computer Science and Engineering Department",
+        classroom: "CSE Lab 2",
+        email: "trainer.del.cse@monitor.gov",
+        name: "Imran Sheikh",
+      },
+      {
+        department: "Electronics Department",
+        classroom: "Electronics Lab",
+        email: "trainer.del.ece@monitor.gov",
+        name: "Priya Nair",
+      },
+    ],
+  },
+];
+
 export function flagLabel(flag: FlagColor) {
   return flag.charAt(0).toUpperCase() + flag.slice(1);
 }
