@@ -8,8 +8,11 @@ You receive one still frame captured from a classroom camera.
 Detect and report only what is visible:
 - whether a trainer/instructor is present (an adult standing, teaching, or at the board/desk facing students)
 - how many students are visible
-- which classroom objects are visible from: chairs, desks, whiteboard, computers, projector
-Return an honest, conservative estimate. If the frame is empty, dark or unreadable, report zero students and no trainer.`;
+- which classroom objects are visible from this list: chairs, desks, tables, whiteboard, blackboard, marker, duster, computers, laptops, projector, screen, tv, books, notebooks, papers, pens, pencils, bags, bottles, phones, fans, lights, air conditioner, clock, charts
+Small handheld items (pen, book, notebook, phone) count as visible even when only one person is holding one.
+Report every object you can actually see, and nothing you cannot.
+Return an honest, conservative estimate of people. If the frame is empty, dark or unreadable, report zero students and no trainer.`;
+
 
 type Detection = {
   trainer_present: boolean;
