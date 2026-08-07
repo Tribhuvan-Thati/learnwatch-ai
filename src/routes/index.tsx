@@ -99,28 +99,134 @@ function LoginPage() {
           <p className="mt-1 text-sm text-muted-foreground">Choose your role to continue.</p>
 
           <div className="mt-6 grid gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
+            <button
+              type="button"
+              onClick={() => {
+                setEmail(OFFICER_ACCOUNT.email);
+                setPassword(DEMO_PASSWORD);
+                setInstituteOpen(false);
+              }}
+              className={cn(
+                "surface hover-lift flex items-center justify-between px-4 py-3 text-left",
+                email === OFFICER_ACCOUNT.email && "ring-2 ring-primary",
+              )}
+            >
+              <span>
+                <span className="block text-sm font-medium">Inspecting Officer</span>
+                <span className="block text-xs text-muted-foreground">{OFFICER_ACCOUNT.hint}</span>
+              </span>
+              <span className="text-xs text-muted-foreground">{OFFICER_ACCOUNT.name}</span>
+            </button>
+
+            <div className="surface overflow-hidden">
               <button
-                key={account.role}
                 type="button"
-                onClick={() => {
-                  setRole(account.role);
-                  setEmail(account.email);
-                  setPassword(DEMO_PASSWORD);
-                }}
-                className={cn(
-                  "surface hover-lift flex items-center justify-between px-4 py-3 text-left",
-                  role === account.role && "ring-2 ring-primary",
-                )}
+                onClick={() => setInstituteOpen((open) => !open)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left"
               >
-                <span>
-                  <span className="block text-sm font-medium">{ROLE_LABEL[account.role]}</span>
-                  <span className="block text-xs text-muted-foreground">{account.hint}</span>
+                <span className="flex items-center gap-2">
+                  <Building2 className="size-4 text-muted-foreground" />
+                  <span>
+                    <span className="block text-sm font-medium">Institute login</span>
+                    <span className="block text-xs text-muted-foreground">
+                      Institute head or trainer access
+                    </span>
+                  </span>
                 </span>
-                <span className="text-xs text-muted-foreground">{account.name}</span>
+                <ChevronDown
+                  className={cn("size-4 transition-transform", instituteOpen && "rotate-180")}
+                />
               </button>
-            ))}
+
+              {instituteOpen ? (
+                <div className="border-t bg-muted/30 px-2 py-2">
+                  {DEMO_INSTITUTES.map((institute) => {
+                    const expanded = openInstitute === institute.id;
+                    return (
+                      <div key={institute.id} className="mb-1 last:mb-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenInstitute(expanded ? null : institute.id);
+                            setTrainerOpen(null);
+                          }}
+                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted"
+                        >
+                          {institute.name}
+                          <ChevronDown
+                            className={cn("size-4 transition-transform", expanded && "rotate-180")}
+                          />
+                        </button>
+
+                        {expanded ? (
+                          <div className="ml-3 border-l pl-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEmail(institute.head.email);
+                                setPassword(DEMO_PASSWORD);
+                                setTrainerOpen(null);
+                              }}
+                              className={cn(
+                                "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
+                                email === institute.head.email && "bg-primary/10 font-medium",
+                              )}
+                            >
+                              Institute Head
+                              <span className="text-xs text-muted-foreground">
+                                {institute.head.name}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setTrainerOpen(trainerOpen === institute.id ? null : institute.id)
+                              }
+                              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                            >
+                              Trainer
+                              <ChevronDown
+                                className={cn(
+                                  "size-4 transition-transform",
+                                  trainerOpen === institute.id && "rotate-180",
+                                )}
+                              />
+                            </button>
+
+                            {trainerOpen === institute.id ? (
+                              <div className="ml-3 border-l pl-3">
+                                {institute.trainers.map((trainer) => (
+                                  <button
+                                    key={trainer.email}
+                                    type="button"
+                                    onClick={() => {
+                                      setEmail(trainer.email);
+                                      setPassword(DEMO_PASSWORD);
+                                    }}
+                                    className={cn(
+                                      "block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
+                                      email === trainer.email && "bg-primary/10 font-medium",
+                                    )}
+                                  >
+                                    {trainer.department}
+                                    <span className="block text-xs text-muted-foreground">
+                                      {trainer.classroom} · {trainer.name}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
           </div>
+
 
           <form
             className="mt-6 space-y-3"
