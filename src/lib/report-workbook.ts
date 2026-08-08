@@ -92,9 +92,16 @@ export async function fetchWorkbookRows(instituteId?: string | null): Promise<Wo
 }
 
 /** One sheet per trainer; each row links to that report's PDF download page. */
-export function buildWorkbook(rows: WorkbookRow[], baseUrl: string): XLSX.WorkBook {
+export function buildWorkbook(
+  rows: WorkbookRow[],
+  baseUrl: string,
+  instituteId?: string | null,
+): XLSX.WorkBook {
   const workbook = XLSX.utils.book_new();
-  const trainers = Array.from(new Set([...WORKBOOK_TRAINERS, ...rows.map((r) => r.trainerName)]));
+  const trainers = Array.from(
+    new Set([...trainersForInstitute(instituteId ?? null), ...rows.map((r) => r.trainerName)]),
+  );
+
 
   trainers.forEach((trainer) => {
     const trainerRows = rows.filter((row) => row.trainerName === trainer);
