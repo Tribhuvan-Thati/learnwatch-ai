@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { FileSpreadsheet, Loader2, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, EmptyState } from "@/components/StatCard";
 import { FlagBadge } from "@/components/FlagBadge";
 import { useAuth } from "@/lib/auth";
+import { downloadReportsWorkbook } from "@/lib/report-workbook";
 
 export const Route = createFileRoute("/_authenticated/reports/")({
   component: ReportsPage,
@@ -17,6 +19,7 @@ function ReportsPage() {
   const { roleContext } = useAuth();
   const isOfficer = roleContext?.role === "inspecting_officer";
   const queryClient = useQueryClient();
+  const [exporting, setExporting] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["reports-list"],
@@ -54,7 +57,29 @@ function ReportsPage() {
   return (
     <div>
       <PageHeader title="Session reports" subtitle="AI-generated performance reports and flags" />
+      <div className="mb-4 flex justify-end">
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={async () => {
+            setExporting(true);
+            try {
+              const count = await downloadReportsWorkbook();
+              toast.success(`Excel workbook exported — ${count} reports across trainer sheets`);
+            } catch (error) {
+              toast.error((error as Error).message);
+            } finally {
+              setExporting(false);
+            }
+          }}
+          className="inline-flex items-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
+        >
+          {exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />}
+          Download Excel (one sheet per trainer)
+        </button>
+      </div>
       <div className="surface overflow-hidden">
+
         <table className="w-full text-sm">
           <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
