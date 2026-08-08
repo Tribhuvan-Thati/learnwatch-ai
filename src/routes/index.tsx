@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { Building2, ChevronDown, Loader2, ShieldCheck } from "lucide-react";
+import { Building2, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -38,10 +38,12 @@ function LoginPage() {
   const navigate = useNavigate();
   const { session, roleContext } = useAuth();
   const [email, setEmail] = useState(OFFICER_ACCOUNT.email);
-  const [instituteOpen, setInstituteOpen] = useState(false);
-  const [openInstitute, setOpenInstitute] = useState<string | null>(null);
-  const [trainerOpen, setTrainerOpen] = useState<string | null>(null);
+  const [mode, setMode] = useState<"officer" | "institute">("officer");
+  const [instituteId, setInstituteId] = useState<string | null>(null);
+  const [subRole, setSubRole] = useState<"head" | "trainer" | null>(null);
   const [password, setPassword] = useState(DEMO_PASSWORD);
+
+  const institute = DEMO_INSTITUTES.find((i) => i.id === instituteId) ?? null;
 
   useEffect(() => {
     if (session && roleContext?.role) {
@@ -58,6 +60,7 @@ function LoginPage() {
     onError: (error: Error) => toast.error(error.message),
     onSuccess: () => toast.success("Signed in"),
   });
+
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -98,134 +101,138 @@ function LoginPage() {
           <h2 className="font-heading text-2xl font-semibold">Sign in to your dashboard</h2>
           <p className="mt-1 text-sm text-muted-foreground">Choose your role to continue.</p>
 
-          <div className="mt-6 grid gap-2">
+          <div className="mt-6 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => {
+                setMode("officer");
+                setInstituteId(null);
+                setSubRole(null);
                 setEmail(OFFICER_ACCOUNT.email);
                 setPassword(DEMO_PASSWORD);
-                setInstituteOpen(false);
               }}
               className={cn(
-                "surface hover-lift flex items-center justify-between px-4 py-3 text-left",
-                email === OFFICER_ACCOUNT.email && "ring-2 ring-primary",
+                "surface hover-lift px-4 py-4 text-left",
+                mode === "officer" && "ring-2 ring-primary",
               )}
             >
-              <span>
-                <span className="block text-sm font-medium">Inspecting Officer</span>
-                <span className="block text-xs text-muted-foreground">{OFFICER_ACCOUNT.hint}</span>
-              </span>
-              <span className="text-xs text-muted-foreground">{OFFICER_ACCOUNT.name}</span>
+              <ShieldCheck className="size-4 text-muted-foreground" />
+              <span className="mt-2 block text-sm font-medium">Inspecting Officer</span>
+              <span className="block text-xs text-muted-foreground">{OFFICER_ACCOUNT.name}</span>
             </button>
 
-            <div className="surface overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setInstituteOpen((open) => !open)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left"
-              >
-                <span className="flex items-center gap-2">
-                  <Building2 className="size-4 text-muted-foreground" />
-                  <span>
-                    <span className="block text-sm font-medium">Institute login</span>
-                    <span className="block text-xs text-muted-foreground">
-                      Institute head or trainer access
-                    </span>
-                  </span>
-                </span>
-                <ChevronDown
-                  className={cn("size-4 transition-transform", instituteOpen && "rotate-180")}
-                />
-              </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("institute");
+                setInstituteId(null);
+                setSubRole(null);
+              }}
+              className={cn(
+                "surface hover-lift px-4 py-4 text-left",
+                mode === "institute" && "ring-2 ring-primary",
+              )}
+            >
+              <Building2 className="size-4 text-muted-foreground" />
+              <span className="mt-2 block text-sm font-medium">Institute logins</span>
+              <span className="block text-xs text-muted-foreground">Head or trainer</span>
+            </button>
+          </div>
 
-              {instituteOpen ? (
-                <div className="border-t bg-muted/30 px-2 py-2">
-                  {DEMO_INSTITUTES.map((institute) => {
-                    const expanded = openInstitute === institute.id;
-                    return (
-                      <div key={institute.id} className="mb-1 last:mb-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenInstitute(expanded ? null : institute.id);
-                            setTrainerOpen(null);
-                          }}
-                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted"
-                        >
-                          {institute.name}
-                          <ChevronDown
-                            className={cn("size-4 transition-transform", expanded && "rotate-180")}
-                          />
-                        </button>
+          {mode === "institute" ? (
+            <div className="mt-4 space-y-4">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Select institute</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {DEMO_INSTITUTES.map((inst) => (
+                    <button
+                      key={inst.id}
+                      type="button"
+                      onClick={() => {
+                        setInstituteId(inst.id);
+                        setSubRole(null);
+                        setEmail("");
+                      }}
+                      className={cn(
+                        "surface hover-lift px-4 py-3 text-left",
+                        instituteId === inst.id && "ring-2 ring-primary",
+                      )}
+                    >
+                      <span className="block text-sm font-medium">{inst.name}</span>
+                      <span className="block text-xs text-muted-foreground">{inst.city}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                        {expanded ? (
-                          <div className="ml-3 border-l pl-3">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEmail(institute.head.email);
-                                setPassword(DEMO_PASSWORD);
-                                setTrainerOpen(null);
-                              }}
-                              className={cn(
-                                "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-                                email === institute.head.email && "bg-primary/10 font-medium",
-                              )}
-                            >
-                              Institute Head
-                              <span className="text-xs text-muted-foreground">
-                                {institute.head.name}
-                              </span>
-                            </button>
+              {institute ? (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Select login type</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubRole("head");
+                        setEmail(institute.head.email);
+                        setPassword(DEMO_PASSWORD);
+                      }}
+                      className={cn(
+                        "surface hover-lift px-4 py-3 text-left",
+                        subRole === "head" && "ring-2 ring-primary",
+                      )}
+                    >
+                      <span className="block text-sm font-medium">Institute Head</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {institute.head.name}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubRole("trainer");
+                        setEmail("");
+                      }}
+                      className={cn(
+                        "surface hover-lift px-4 py-3 text-left",
+                        subRole === "trainer" && "ring-2 ring-primary",
+                      )}
+                    >
+                      <span className="block text-sm font-medium">Trainer</span>
+                      <span className="block text-xs text-muted-foreground">Choose department</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
 
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setTrainerOpen(trainerOpen === institute.id ? null : institute.id)
-                              }
-                              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
-                            >
-                              Trainer
-                              <ChevronDown
-                                className={cn(
-                                  "size-4 transition-transform",
-                                  trainerOpen === institute.id && "rotate-180",
-                                )}
-                              />
-                            </button>
-
-                            {trainerOpen === institute.id ? (
-                              <div className="ml-3 border-l pl-3">
-                                {institute.trainers.map((trainer) => (
-                                  <button
-                                    key={trainer.email}
-                                    type="button"
-                                    onClick={() => {
-                                      setEmail(trainer.email);
-                                      setPassword(DEMO_PASSWORD);
-                                    }}
-                                    className={cn(
-                                      "block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-                                      email === trainer.email && "bg-primary/10 font-medium",
-                                    )}
-                                  >
-                                    {trainer.department}
-                                    <span className="block text-xs text-muted-foreground">
-                                      {trainer.classroom} · {trainer.name}
-                                    </span>
-                                  </button>
-                                ))}
-                              </div>
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
+              {institute && subRole === "trainer" ? (
+                <div>
+                  <label
+                    className="text-xs font-medium text-muted-foreground"
+                    htmlFor="department"
+                  >
+                    Department
+                  </label>
+                  <select
+                    id="department"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setPassword(DEMO_PASSWORD);
+                    }}
+                    className="mt-1 w-full rounded-xl border bg-card px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    <option value="">Select a department…</option>
+                    {institute.trainers.map((trainer) => (
+                      <option key={trainer.email} value={trainer.email}>
+                        {trainer.department} · {trainer.classroom} ({trainer.name})
+                      </option>
+                    ))}
+                  </select>
                 </div>
               ) : null}
             </div>
-          </div>
+          ) : null}
+
 
 
           <form
