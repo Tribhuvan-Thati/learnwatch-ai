@@ -488,16 +488,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      is_officer: { Args: { _user_id: string }; Returns: boolean }
-      user_classroom_id: { Args: { _user_id: string }; Returns: string }
-      user_institute_id: { Args: { _user_id: string }; Returns: string }
+      [_ in never]: never
     }
     Enums: {
       app_role: "inspecting_officer" | "institute_head" | "trainer"
