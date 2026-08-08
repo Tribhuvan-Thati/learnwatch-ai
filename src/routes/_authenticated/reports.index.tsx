@@ -18,8 +18,11 @@ export const Route = createFileRoute("/_authenticated/reports/")({
 function ReportsPage() {
   const { roleContext } = useAuth();
   const isOfficer = roleContext?.role === "inspecting_officer";
+  const isHead = roleContext?.role === "institute_head";
+  const canExport = isOfficer || isHead;
   const queryClient = useQueryClient();
   const [exporting, setExporting] = useState(false);
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["reports-list"],
