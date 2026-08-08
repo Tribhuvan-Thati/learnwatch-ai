@@ -46,6 +46,7 @@ function ReportDetailPage() {
           "*, classrooms(name, capacity), institutes(name, city), departments(name, code), sessions(id, trainer_name, topic, session_date, images_captured, images_expected, status)",
         )
         .eq("id", reportId)
+        .is("deleted_at", null)
         .maybeSingle();
 
       if (!report) return null;

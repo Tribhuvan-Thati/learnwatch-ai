@@ -22,6 +22,7 @@ function AnalyticsPage() {
       const { data: reports } = await supabase
         .from("reports")
         .select("flag, performance_score, avg_attendance, report_date")
+        .is("deleted_at", null)
         .order("report_date");
       return reports ?? [];
     },

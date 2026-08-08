@@ -27,6 +27,7 @@ function InstitutePage() {
           .from("reports")
           .select("id, session_id, classroom_id, flag, performance_score, avg_attendance, report_date")
           .eq("institute_id", instituteId)
+          .is("deleted_at", null)
           .order("report_date", { ascending: false }),
       ]);
       return { institute, classrooms: classrooms ?? [], reports: reports ?? [] };
