@@ -38,10 +38,12 @@ function LoginPage() {
   const navigate = useNavigate();
   const { session, roleContext } = useAuth();
   const [email, setEmail] = useState(OFFICER_ACCOUNT.email);
-  const [instituteOpen, setInstituteOpen] = useState(false);
-  const [openInstitute, setOpenInstitute] = useState<string | null>(null);
-  const [trainerOpen, setTrainerOpen] = useState<string | null>(null);
+  const [mode, setMode] = useState<"officer" | "institute">("officer");
+  const [instituteId, setInstituteId] = useState<string | null>(null);
+  const [subRole, setSubRole] = useState<"head" | "trainer" | null>(null);
   const [password, setPassword] = useState(DEMO_PASSWORD);
+
+  const institute = DEMO_INSTITUTES.find((i) => i.id === instituteId) ?? null;
 
   useEffect(() => {
     if (session && roleContext?.role) {
@@ -58,6 +60,7 @@ function LoginPage() {
     onError: (error: Error) => toast.error(error.message),
     onSuccess: () => toast.success("Signed in"),
   });
+
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
