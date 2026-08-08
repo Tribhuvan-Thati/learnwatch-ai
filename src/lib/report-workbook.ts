@@ -148,10 +148,11 @@ export function buildWorkbook(
   return workbook;
 }
 
-export async function downloadReportsWorkbook() {
-  const rows = await fetchWorkbookRows();
+export async function downloadReportsWorkbook(instituteId?: string | null) {
+  const rows = await fetchWorkbookRows(instituteId);
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
-  const workbook = buildWorkbook(rows, baseUrl);
+  const workbook = buildWorkbook(rows, baseUrl, instituteId);
   XLSX.writeFile(workbook, `classroom-reports-${new Date().toISOString().slice(0, 10)}.xlsx`);
   return rows.length;
+
 }
