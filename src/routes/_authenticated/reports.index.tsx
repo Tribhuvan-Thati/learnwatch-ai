@@ -18,8 +18,11 @@ export const Route = createFileRoute("/_authenticated/reports/")({
 function ReportsPage() {
   const { roleContext } = useAuth();
   const isOfficer = roleContext?.role === "inspecting_officer";
+  const isHead = roleContext?.role === "institute_head";
+  const canExport = isOfficer || isHead;
   const queryClient = useQueryClient();
   const [exporting, setExporting] = useState(false);
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["reports-list"],
@@ -57,27 +60,34 @@ function ReportsPage() {
   return (
     <div>
       <PageHeader title="Session reports" subtitle="AI-generated performance reports and flags" />
-      <div className="mb-4 flex justify-end">
-        <button
-          type="button"
-          disabled={exporting}
-          onClick={async () => {
-            setExporting(true);
-            try {
-              const count = await downloadReportsWorkbook();
-              toast.success(`Excel workbook exported — ${count} reports across trainer sheets`);
-            } catch (error) {
-              toast.error((error as Error).message);
-            } finally {
-              setExporting(false);
-            }
-          }}
-          className="inline-flex items-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
-        >
-          {exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />}
-          Download Excel (one sheet per trainer)
-        </button>
-      </div>
+      {canExport ? (
+        <div className="mb-4 flex justify-end">
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={async () => {
+              setExporting(true);
+              try {
+                const count = await downloadReportsWorkbook(
+                  isOfficer ? null : roleContext?.instituteId ?? null,
+                );
+                toast.success(`Excel workbook exported — ${count} reports across trainer sheets`);
+              } catch (error) {
+                toast.error((error as Error).message);
+              } finally {
+                setExporting(false);
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
+          >
+            {exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />}
+            {isOfficer
+              ? "Download Excel (all trainers)"
+              : "Download Excel (my institute's trainers)"}
+          </button>
+        </div>
+      ) : null}
+
       <div className="surface overflow-hidden">
 
         <table className="w-full text-sm">

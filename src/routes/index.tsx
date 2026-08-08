@@ -96,10 +96,24 @@ function LoginPage() {
         <p className="text-xs text-navy-muted">Secure role-based access · Officer · Head · Trainer</p>
       </div>
 
-      <div className="flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-md">
-          <h2 className="font-heading text-2xl font-semibold">Sign in to your dashboard</h2>
+      <div className="relative flex items-center justify-center overflow-hidden bg-muted/40 px-5 py-12">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-primary/15 blur-3xl"
+        />
+        <div className="surface relative w-full max-w-md p-6 shadow-xl sm:p-8">
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <span className="gradient-brand grid size-9 place-items-center rounded-xl">
+              <ShieldCheck className="size-4 text-primary-foreground" />
+            </span>
+            <span className="font-heading text-base font-semibold">ClassWatch AI</span>
+          </div>
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-primary">
+            Role-based access
+          </span>
+          <h2 className="mt-3 font-heading text-2xl font-semibold">Sign in to your dashboard</h2>
           <p className="mt-1 text-sm text-muted-foreground">Choose your role to continue.</p>
+
 
           <div className="mt-6 grid grid-cols-2 gap-2">
             <button
@@ -112,8 +126,10 @@ function LoginPage() {
                 setPassword(DEMO_PASSWORD);
               }}
               className={cn(
-                "surface hover-lift px-4 py-4 text-left",
-                mode === "officer" && "ring-2 ring-primary",
+                "hover-lift rounded-2xl border bg-card px-4 py-4 text-left transition-all",
+                mode === "officer"
+                  ? "border-primary bg-primary/5 ring-2 ring-primary/40"
+                  : "hover:border-primary/40",
               )}
             >
               <ShieldCheck className="size-4 text-muted-foreground" />
@@ -129,8 +145,10 @@ function LoginPage() {
                 setSubRole(null);
               }}
               className={cn(
-                "surface hover-lift px-4 py-4 text-left",
-                mode === "institute" && "ring-2 ring-primary",
+                "hover-lift rounded-2xl border bg-card px-4 py-4 text-left transition-all",
+                mode === "institute"
+                  ? "border-primary bg-primary/5 ring-2 ring-primary/40"
+                  : "hover:border-primary/40",
               )}
             >
               <Building2 className="size-4 text-muted-foreground" />
@@ -154,8 +172,10 @@ function LoginPage() {
                         setEmail("");
                       }}
                       className={cn(
-                        "surface hover-lift px-4 py-3 text-left",
-                        instituteId === inst.id && "ring-2 ring-primary",
+                        "hover-lift rounded-2xl border bg-card px-4 py-3 text-left transition-all",
+                        instituteId === inst.id
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/40"
+                          : "hover:border-primary/40",
                       )}
                     >
                       <span className="block text-sm font-medium">{inst.name}</span>
@@ -177,8 +197,10 @@ function LoginPage() {
                         setPassword(DEMO_PASSWORD);
                       }}
                       className={cn(
-                        "surface hover-lift px-4 py-3 text-left",
-                        subRole === "head" && "ring-2 ring-primary",
+                        "hover-lift rounded-2xl border bg-card px-4 py-3 text-left transition-all",
+                        subRole === "head"
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/40"
+                          : "hover:border-primary/40",
                       )}
                     >
                       <span className="block text-sm font-medium">Institute Head</span>
@@ -193,8 +215,10 @@ function LoginPage() {
                         setEmail("");
                       }}
                       className={cn(
-                        "surface hover-lift px-4 py-3 text-left",
-                        subRole === "trainer" && "ring-2 ring-primary",
+                        "hover-lift rounded-2xl border bg-card px-4 py-3 text-left transition-all",
+                        subRole === "trainer"
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/40"
+                          : "hover:border-primary/40",
                       )}
                     >
                       <span className="block text-sm font-medium">Trainer</span>

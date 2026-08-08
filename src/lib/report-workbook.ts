@@ -45,19 +45,28 @@ export const WORKBOOK_TRAINERS = DEMO_INSTITUTES.flatMap((institute) =>
   institute.trainers.map((trainer) => trainer.name),
 );
 
+/** Trainers belonging to a single institute (used for institute-head exports). */
+export function trainersForInstitute(instituteId: string | null) {
+  if (!instituteId) return WORKBOOK_TRAINERS;
+  const institute = DEMO_INSTITUTES.find((i) => i.id === instituteId);
+  return institute ? institute.trainers.map((t) => t.name) : [];
+}
+
 function sheetName(name: string) {
   return name.replace(/[\\/?*[\]:]/g, "").slice(0, 31);
 }
 
-export async function fetchWorkbookRows(): Promise<WorkbookRow[]> {
-  const { data, error } = await supabase
+export async function fetchWorkbookRows(instituteId?: string | null): Promise<WorkbookRow[]> {
+  let query = supabase
     .from("reports")
     .select(
       "id, report_date, trainer_presence_pct, avg_attendance, max_attendance, min_attendance, performance_score, flag, objects_detected, activity_summary, ai_remarks, reasons, classrooms(name), institutes(name), sessions(trainer_name, topic)",
     )
-    .is("deleted_at", null)
-    .order("report_date", { ascending: false });
+    .is("deleted_at", null);
+  if (instituteId) query = query.eq("institute_id", instituteId);
+  const { data, error } = await query.order("report_date", { ascending: false });
   if (error) throw error;
+
 
   return (data ?? []).map((row) => {
     const session = row.sessions as { trainer_name: string | null; topic: string | null } | null;
@@ -83,9 +92,16 @@ export async function fetchWorkbookRows(): Promise<WorkbookRow[]> {
 }
 
 /** One sheet per trainer; each row links to that report's PDF download page. */
-export function buildWorkbook(rows: WorkbookRow[], baseUrl: string): XLSX.WorkBook {
+export function buildWorkbook(
+  rows: WorkbookRow[],
+  baseUrl: string,
+  instituteId?: string | null,
+): XLSX.WorkBook {
   const workbook = XLSX.utils.book_new();
-  const trainers = Array.from(new Set([...WORKBOOK_TRAINERS, ...rows.map((r) => r.trainerName)]));
+  const trainers = Array.from(
+    new Set([...trainersForInstitute(instituteId ?? null), ...rows.map((r) => r.trainerName)]),
+  );
+
 
   trainers.forEach((trainer) => {
     const trainerRows = rows.filter((row) => row.trainerName === trainer);
@@ -132,10 +148,11 @@ export function buildWorkbook(rows: WorkbookRow[], baseUrl: string): XLSX.WorkBo
   return workbook;
 }
 
-export async function downloadReportsWorkbook() {
-  const rows = await fetchWorkbookRows();
+export async function downloadReportsWorkbook(instituteId?: string | null) {
+  const rows = await fetchWorkbookRows(instituteId);
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
-  const workbook = buildWorkbook(rows, baseUrl);
+  const workbook = buildWorkbook(rows, baseUrl, instituteId);
   XLSX.writeFile(workbook, `classroom-reports-${new Date().toISOString().slice(0, 10)}.xlsx`);
   return rows.length;
+
 }
