@@ -26,6 +26,7 @@ function ReportsPage() {
         .select(
           "id, flag, performance_score, trainer_presence_pct, avg_attendance, report_date, activity_summary, classrooms(name), institutes(name)",
         )
+        .is("deleted_at", null)
         .order("report_date", { ascending: false })
         .limit(100);
       return reports ?? [];

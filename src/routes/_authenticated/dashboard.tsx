@@ -20,6 +20,7 @@ function OfficerDashboard() {
         supabase
           .from("reports")
           .select("id, session_id, institute_id, flag, performance_score, report_date")
+          .is("deleted_at", null)
           .order("report_date", { ascending: false })
           .limit(300),
       ]);
