@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { FileSpreadsheet, Loader2, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, EmptyState } from "@/components/StatCard";
 import { FlagBadge } from "@/components/FlagBadge";
 import { useAuth } from "@/lib/auth";
+import { downloadReportsWorkbook } from "@/lib/report-workbook";
 
 export const Route = createFileRoute("/_authenticated/reports/")({
   component: ReportsPage,
