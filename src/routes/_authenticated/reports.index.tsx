@@ -19,6 +19,7 @@ function ReportsPage() {
   const { roleContext } = useAuth();
   const isOfficer = roleContext?.role === "inspecting_officer";
   const queryClient = useQueryClient();
+  const [exporting, setExporting] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["reports-list"],
