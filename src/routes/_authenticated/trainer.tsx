@@ -193,9 +193,27 @@ function TrainerPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="surface animate-fade-up overflow-hidden p-5">
-          <div className="aspect-video overflow-hidden rounded-xl bg-navy">
+          <div className="relative aspect-video overflow-hidden rounded-xl bg-navy">
             <video ref={videoRef} autoPlay muted playsInline className="size-full object-cover" />
+            {(!streaming || cameraError) && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-navy/85 px-6 text-center">
+                <p className="text-sm text-primary-foreground/80">
+                  {cameraError ?? "Camera is off. Start a session or enable the camera."}
+                </p>
+                <button
+                  onClick={() => {
+                    setCameraError(null);
+                    setStreaming(false);
+                    setTimeout(() => setStreaming(true), 50);
+                  }}
+                  className="rounded-xl border border-primary-foreground/30 px-4 py-2 text-sm font-medium text-primary-foreground"
+                >
+                  Enable camera
+                </button>
+              </div>
+            )}
           </div>
+
 
           {!active ? (
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
