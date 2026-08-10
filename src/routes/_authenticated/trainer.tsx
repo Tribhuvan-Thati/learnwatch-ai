@@ -22,6 +22,8 @@ function TrainerPage() {
   const [streaming, setStreaming] = useState(false);
   const [topic, setTopic] = useState("");
   const [report, setReport] = useState<ComputedReport | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
 
   const classroomId = roleContext?.classroomId ?? null;
 
@@ -56,15 +58,53 @@ function TrainerPage() {
   useEffect(() => {
     if (!streaming) return;
     let stream: MediaStream | null = null;
-    navigator.mediaDevices
+    let cancelled = false;
+
+    const media = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
+    if (!media?.getUserMedia) {
+      // getUserMedia only exists in a secure context: https, localhost or 127.0.0.1.
+      setCameraError(
+        window.isSecureContext
+          ? "This browser does not support camera capture."
+          : "Camera blocked: open the app over https or on http://localhost (not a LAN IP like 192.168.x.x).",
+      );
+      return;
+    }
+
+    setCameraError(null);
+    media
       .getUserMedia({ video: { width: 1280, height: 720 } })
-      .then((media) => {
-        stream = media;
-        if (videoRef.current) videoRef.current.srcObject = media;
+      .then((m) => {
+        if (cancelled) {
+          m.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        stream = m;
+        if (videoRef.current) {
+          videoRef.current.srcObject = m;
+          void videoRef.current.play().catch(() => undefined);
+        }
       })
-      .catch(() => toast.error("Camera access was denied."));
-    return () => stream?.getTracks().forEach((track) => track.stop());
+      .catch((err: unknown) => {
+        const name = (err as { name?: string })?.name;
+        const message =
+          name === "NotAllowedError"
+            ? "Camera access was denied — allow it in the browser's address-bar permission icon."
+            : name === "NotFoundError"
+              ? "No camera device was found on this computer."
+              : name === "NotReadableError"
+                ? "The camera is already in use by another app (Zoom, Teams, Meet)."
+                : "Could not start the camera.";
+        setCameraError(message);
+        toast.error(message);
+      });
+
+    return () => {
+      cancelled = true;
+      stream?.getTracks().forEach((track) => track.stop());
+    };
   }, [streaming]);
+
 
   const startSession = useMutation({
     mutationFn: async () => {
@@ -153,9 +193,27 @@ function TrainerPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="surface animate-fade-up overflow-hidden p-5">
-          <div className="aspect-video overflow-hidden rounded-xl bg-navy">
+          <div className="relative aspect-video overflow-hidden rounded-xl bg-navy">
             <video ref={videoRef} autoPlay muted playsInline className="size-full object-cover" />
+            {(!streaming || cameraError) && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-navy/85 px-6 text-center">
+                <p className="text-sm text-primary-foreground/80">
+                  {cameraError ?? "Camera is off. Start a session or enable the camera."}
+                </p>
+                <button
+                  onClick={() => {
+                    setCameraError(null);
+                    setStreaming(false);
+                    setTimeout(() => setStreaming(true), 50);
+                  }}
+                  className="rounded-xl border border-primary-foreground/30 px-4 py-2 text-sm font-medium text-primary-foreground"
+                >
+                  Enable camera
+                </button>
+              </div>
+            )}
           </div>
+
 
           {!active ? (
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
