@@ -13,6 +13,7 @@ import {
   DEMO_PASSWORD,
   OFFICER_ACCOUNT,
   homePathFor,
+  type AppRole,
 } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
