@@ -69,15 +69,28 @@ export async function analyzeFrame(
   imageDataUrl: string,
   sequence: number,
 ): Promise<FrameAnalysis> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("AI analysis is not configured.");
+  // Hosted on Lovable: LOVABLE_API_KEY is injected automatically.
+  // Self-hosted/local: fall back to the user's own OPENAI_API_KEY.
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const openaiKey = process.env["OPENAI_API_KEY"];
 
-  const response = await fetch(GATEWAY_URL, {
+  const endpoint = lovableKey ? GATEWAY_URL : "https://api.openai.com/v1/chat/completions";
+  const authHeaders: Record<string, string> = lovableKey
+    ? { "Lovable-API-Key": lovableKey, "X-Lovable-AIG-SDK": "fetch" }
+    : { Authorization: `Bearer ${openaiKey}` };
+  const model = lovableKey ? MODEL : (process.env["OPENAI_MODEL"] || "gpt-4o-mini");
+
+  if (!lovableKey && !openaiKey) {
+    throw new Error(
+      "AI analysis is not configured. Set OPENAI_API_KEY in your .env when running outside Lovable.",
+    );
+  }
+
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Lovable-API-Key": apiKey,
-      "X-Lovable-AIG-SDK": "fetch",
+      ...authHeaders,
     },
     body: JSON.stringify({
       model: MODEL,
