@@ -70,12 +70,11 @@ function LoginPage() {
     onSuccess: (roleRow) => {
       toast.success("Signed in");
       const path = homePathFor(
-        (roleRow?.role as ReturnType<typeof homePathFor> extends never ? never : never) ??
-          (roleRow?.role as never) ??
-          null,
+        (roleRow?.role as AppRole | undefined) ?? null,
         roleRow?.institute_id ?? null,
       );
       navigate({ to: path, replace: true });
+
     },
   });
 
