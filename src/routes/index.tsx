@@ -65,7 +65,7 @@ function LoginPage() {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       const userId = data.user?.id;
-      if (!userId) return null;
+      if (!userId) throw new Error("Sign-in succeeded without a user session. Please try again.");
       const { data: verifiedUser, error: userError } = await supabase.auth.getUser();
       if (userError || !verifiedUser.user) {
         throw new Error("Your session could not be verified. Please sign in again.");
