@@ -93,8 +93,8 @@ export async function analyzeFrame(
       ...authHeaders,
     },
     body: JSON.stringify({
-      model: MODEL,
-      reasoning_effort: "none",
+      model,
+      ...(lovableKey ? { reasoning_effort: "none" } : {}),
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         {
