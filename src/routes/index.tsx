@@ -13,6 +13,7 @@ import {
   DEMO_PASSWORD,
   OFFICER_ACCOUNT,
   homePathFor,
+  type AppRole,
 } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
@@ -55,12 +56,30 @@ function LoginPage() {
   const signIn = useMutation({
     mutationFn: async () => {
       await ensureDemoUsers();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      const userId = data.user?.id;
+      if (!userId) return null;
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role, institute_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      return roleRow ?? null;
     },
     onError: (error: Error) => toast.error(error.message),
-    onSuccess: () => toast.success("Signed in"),
+    onSuccess: (roleRow) => {
+      toast.success("Signed in");
+      const path = homePathFor(
+        (roleRow?.role as AppRole | undefined) ?? null,
+        roleRow?.institute_id ?? null,
+      );
+      navigate({ to: path, replace: true });
+
+    },
   });
+
+
 
 
   return (
