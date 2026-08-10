@@ -5,6 +5,16 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+
+// Vite only exposes VITE_* variables automatically. Load private AI credentials
+// into the server process for local development without defining them in the
+// browser bundle.
+const localEnv = loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), "");
+for (const name of ["OPENAI_API_KEY", "OPENAI_MODEL"] as const) {
+  const value = localEnv[name];
+  if (value && !process.env[name]) process.env[name] = value;
+}
 
 export default defineConfig({
   tanstackStart: {
