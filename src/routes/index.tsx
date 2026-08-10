@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { Building2, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const { session, roleContext } = useAuth();
   const [email, setEmail] = useState(OFFICER_ACCOUNT.email);
   const [mode, setMode] = useState<"officer" | "institute">("officer");
@@ -49,9 +50,14 @@ function LoginPage() {
 
   useEffect(() => {
     if (session && roleContext?.role) {
-      navigate({ to: homePathFor(roleContext.role, roleContext.instituteId), replace: true });
+      void router.invalidate().then(() =>
+        navigate({
+          to: homePathFor(roleContext.role, roleContext.instituteId),
+          replace: true,
+        }),
+      );
     }
-  }, [session, roleContext, navigate]);
+  }, [session, roleContext, navigate, router]);
 
   const signIn = useMutation({
     mutationFn: async () => {
@@ -60,22 +66,32 @@ function LoginPage() {
       if (error) throw error;
       const userId = data.user?.id;
       if (!userId) return null;
-      const { data: roleRow } = await supabase
+      const { data: verifiedUser, error: userError } = await supabase.auth.getUser();
+      if (userError || !verifiedUser.user) {
+        throw new Error("Your session could not be verified. Please sign in again.");
+      }
+
+      const { data: roleRow, error: roleError } = await supabase
         .from("user_roles")
         .select("role, institute_id")
         .eq("user_id", userId)
         .maybeSingle();
-      return roleRow ?? null;
+      if (roleError) throw roleError;
+      if (!roleRow) {
+        await supabase.auth.signOut();
+        throw new Error("This account has no assigned role. Add its profile and role records, then try again.");
+      }
+      return roleRow;
     },
     onError: (error: Error) => toast.error(error.message),
-    onSuccess: (roleRow) => {
+    onSuccess: async (roleRow) => {
       toast.success("Signed in");
       const path = homePathFor(
-        (roleRow?.role as AppRole | undefined) ?? null,
-        roleRow?.institute_id ?? null,
+        roleRow.role as AppRole,
+        roleRow.institute_id,
       );
-      navigate({ to: path, replace: true });
-
+      await router.invalidate();
+      await navigate({ to: path, replace: true });
     },
   });
 
