@@ -4,6 +4,7 @@ import { Building2, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import indiaMap from "@/assets/india-map.png";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { ensureDemoUsers } from "@/lib/demo.functions";
