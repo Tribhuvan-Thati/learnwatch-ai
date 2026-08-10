@@ -4,6 +4,7 @@ import { Building2, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import indiaMap from "@/assets/india-map.png";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { ensureDemoUsers } from "@/lib/demo.functions";
@@ -64,37 +65,39 @@ function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between bg-navy p-12 text-navy-foreground lg:flex">
-        <div className="flex items-center gap-3">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-navy p-12 text-navy-foreground lg:flex">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-32 top-1/2 size-[520px] -translate-y-1/2 rounded-full bg-primary/20 blur-3xl"
+        />
+        <div className="relative flex items-center gap-3">
           <span className="gradient-brand grid size-10 place-items-center rounded-xl">
             <ShieldCheck className="size-5 text-primary-foreground" />
           </span>
           <span className="font-heading text-lg font-semibold">ClassWatch AI</span>
         </div>
-        <div className="max-w-md">
-          <h1 className="font-heading text-4xl font-semibold leading-tight">
-            Automated classroom monitoring for skill training institutes
-          </h1>
-          <p className="mt-4 text-sm text-navy-muted">
-            Frames are captured every 10 minutes during a session. AI vision detects trainer
-            presence, student attendance and classroom objects, then generates a performance report
-            with a Green, Yellow or Red flag.
-          </p>
-          <div className="mt-8 grid grid-cols-3 gap-3">
-            {[
-              { k: "13", v: "captures / session" },
-              { k: "4", v: "monitored classrooms" },
-              { k: "3", v: "flag levels" },
-            ].map((item) => (
-              <div key={item.v} className="rounded-xl bg-primary/10 p-4">
-                <p className="font-heading text-2xl font-semibold">{item.k}</p>
-                <p className="mt-1 text-[11px] text-navy-muted">{item.v}</p>
-              </div>
-            ))}
-          </div>
+
+        <div className="relative flex flex-1 items-center justify-center py-6">
+          <img
+            src={indiaMap}
+            alt="Map of India showing monitored skill training institutes"
+            width={1024}
+            height={1280}
+            className="max-h-[62vh] w-auto drop-shadow-[0_0_60px_rgba(56,189,248,0.35)]"
+          />
         </div>
-        <p className="text-xs text-navy-muted">Secure role-based access · Officer · Head · Trainer</p>
+
+        <div className="relative">
+          <h1 className="font-heading text-4xl font-semibold uppercase leading-tight tracking-[0.18em]">
+            Classroom
+            <span className="block text-primary">Monitoring</span>
+          </h1>
+          <p className="mt-3 text-sm text-navy-muted">
+            AI-powered oversight of skill training institutes across India.
+          </p>
+        </div>
       </div>
+
 
       <div className="relative flex items-center justify-center overflow-hidden bg-muted/40 px-5 py-12">
         <div
