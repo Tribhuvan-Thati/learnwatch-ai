@@ -99,8 +99,7 @@ function ReportDetailPage() {
     },
   });
 
-    },
-  });
+
 
   if (isLoading) return <EmptyState title="Loading report…" />;
   if (!data) return <EmptyState title="Report not found" />;
