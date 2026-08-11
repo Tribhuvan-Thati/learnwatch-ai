@@ -69,21 +69,38 @@ export async function analyzeFrame(
   imageDataUrl: string,
   sequence: number,
 ): Promise<FrameAnalysis> {
-  // Hosted on Lovable: LOVABLE_API_KEY is injected automatically.
-  // Self-hosted/local: fall back to the user's own OPENAI_API_KEY.
+  // Provider priority:
+  // 1. Lovable AI Gateway (LOVABLE_API_KEY, injected automatically when hosted on Lovable)
+  // 2. Google Gemini via its OpenAI-compatible endpoint (GEMINI_API_KEY)
+  // 3. OpenAI directly (OPENAI_API_KEY)
   const lovableKey = process.env["LOVABLE_API_KEY"];
+  const geminiKey = process.env["GEMINI_API_KEY"];
   const openaiKey = process.env["OPENAI_API_KEY"];
 
-  const endpoint = lovableKey ? GATEWAY_URL : "https://api.openai.com/v1/chat/completions";
-  const authHeaders: Record<string, string> = lovableKey
-    ? { "Lovable-API-Key": lovableKey, "X-Lovable-AIG-SDK": "fetch" }
-    : { Authorization: `Bearer ${openaiKey}` };
-  const model = lovableKey ? MODEL : (process.env["OPENAI_MODEL"] || "gpt-4o-mini");
-
-  if (!lovableKey && !openaiKey) {
+  if (!lovableKey && !geminiKey && !openaiKey) {
     throw new Error(
-      "AI analysis is not configured. Set OPENAI_API_KEY in your .env when running outside Lovable.",
+      "AI analysis is not configured. Set GEMINI_API_KEY (or OPENAI_API_KEY) in your .env when running outside Lovable.",
     );
+  }
+
+  let endpoint: string;
+  let authHeaders: Record<string, string>;
+  let model: string;
+  let strictSchema = true;
+
+  if (lovableKey) {
+    endpoint = GATEWAY_URL;
+    authHeaders = { "Lovable-API-Key": lovableKey, "X-Lovable-AIG-SDK": "fetch" };
+    model = MODEL;
+  } else if (geminiKey) {
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+    authHeaders = { Authorization: `Bearer ${geminiKey}` };
+    model = process.env["GEMINI_MODEL"] || "gemini-2.5-flash";
+    strictSchema = false; // Gemini's OpenAI-compatible layer rejects `strict`
+  } else {
+    endpoint = "https://api.openai.com/v1/chat/completions";
+    authHeaders = { Authorization: `Bearer ${openaiKey}` };
+    model = process.env["OPENAI_MODEL"] || "gpt-4o-mini";
   }
 
   const response = await fetch(endpoint, {
@@ -110,7 +127,11 @@ export async function analyzeFrame(
       ],
       response_format: {
         type: "json_schema",
-        json_schema: { name: "classroom_detection", strict: true, schema: SCHEMA },
+        json_schema: {
+          name: "classroom_detection",
+          ...(strictSchema ? { strict: true } : {}),
+          schema: SCHEMA,
+        },
       },
     }),
   });
