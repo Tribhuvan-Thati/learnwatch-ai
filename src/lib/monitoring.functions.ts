@@ -4,6 +4,49 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { analyzeFrame } from "@/lib/ai.server";
 import { computeReport, TOTAL_CAPTURES, type FrameAnalysis } from "@/lib/domain";
 
+/** Signed URLs for a session's captured frames (caller must be able to read the session). */
+export const getSessionImageUrls = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { sessionId: string }) => {
+    if (!input?.sessionId) throw new Error("sessionId is required");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+
+    // RLS-scoped read: if the caller cannot see the session, they get nothing.
+    const { data: session } = await supabase
+      .from("sessions")
+      .select("id")
+      .eq("id", data.sessionId)
+      .maybeSingle();
+    if (!session) return {} as Record<number, string>;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: images } = await supabaseAdmin
+      .from("session_images")
+      .select("sequence, image_url")
+      .eq("session_id", data.sessionId)
+      .order("sequence");
+
+    const rows = images ?? [];
+    if (!rows.length) return {} as Record<number, string>;
+
+    const { data: urls } = await supabaseAdmin.storage
+      .from("classroom-images")
+      .createSignedUrls(
+        rows.map((r) => r.image_url),
+        3600,
+      );
+
+    const signed: Record<number, string> = {};
+    (urls ?? []).forEach((u, idx) => {
+      const seq = rows[idx]?.sequence;
+      if (seq !== undefined && u.signedUrl) signed[seq] = u.signedUrl;
+    });
+    return signed;
+  });
+
 /** Analyze one captured classroom frame and persist the detections. */
 export const analyzeCapture = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -32,9 +75,10 @@ export const analyzeCapture = createServerFn({ method: "POST" })
     const path = `${session.classroom_id}/${session.id}/frame-${data.sequence}.jpg`;
     const base64 = data.imageDataUrl.split(",")[1] ?? "";
     const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-    await supabaseAdmin.storage
+    const { error: uploadError } = await supabaseAdmin.storage
       .from("classroom-images")
       .upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+    if (uploadError) throw new Error(`Image upload failed: ${uploadError.message}`);
 
     const { data: image, error: imageError } = await supabaseAdmin
       .from("session_images")
