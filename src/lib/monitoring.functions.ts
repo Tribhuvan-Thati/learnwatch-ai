@@ -32,9 +32,10 @@ export const analyzeCapture = createServerFn({ method: "POST" })
     const path = `${session.classroom_id}/${session.id}/frame-${data.sequence}.jpg`;
     const base64 = data.imageDataUrl.split(",")[1] ?? "";
     const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-    await supabaseAdmin.storage
+    const { error: uploadError } = await supabaseAdmin.storage
       .from("classroom-images")
       .upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+    if (uploadError) throw new Error(`Image upload failed: ${uploadError.message}`);
 
     const { data: image, error: imageError } = await supabaseAdmin
       .from("session_images")
