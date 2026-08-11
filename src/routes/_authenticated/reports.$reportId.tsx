@@ -67,11 +67,39 @@ function ReportDetailPage() {
         ),
       ]);
 
-      const signed = (signedResult ?? {}) as Record<number, string>;
+      let signed = (signedResult ?? {}) as Record<number, string>;
+
+      // Fallback: sign the URLs straight from the browser (works when the
+      // server-side admin credentials are unavailable, e.g. local self-hosting).
+      if (Object.keys(signed).length === 0) {
+        const { data: images } = await supabase
+          .from("session_images")
+          .select("sequence, image_url")
+          .eq("session_id", report.session_id)
+          .order("sequence");
+
+        const rows = images ?? [];
+        if (rows.length) {
+          const { data: urls } = await supabase.storage
+            .from("classroom-images")
+            .createSignedUrls(
+              rows.map((r) => r.image_url),
+              3600,
+            );
+          const fallback: Record<number, string> = {};
+          (urls ?? []).forEach((u, idx) => {
+            const seq = rows[idx]?.sequence;
+            if (seq !== undefined && u.signedUrl) fallback[seq] = u.signedUrl;
+          });
+          signed = fallback;
+        }
+      }
 
       return { report, frames: frames ?? [], signed };
     },
   });
+
+
 
   if (isLoading) return <EmptyState title="Loading report…" />;
   if (!data) return <EmptyState title="Report not found" />;
