@@ -37,6 +37,8 @@ function ReportDetailPage() {
 
 
 
+  const fetchImageUrls = useServerFn(getSessionImageUrls);
+
   const { data, isLoading } = useQuery({
     queryKey: ["report-detail", reportId],
     queryFn: async () => {
@@ -51,30 +53,18 @@ function ReportDetailPage() {
 
       if (!report) return null;
 
-      const [{ data: frames }, { data: images }] = await Promise.all([
+      const [{ data: frames }, signedResult] = await Promise.all([
         supabase
           .from("image_analysis")
           .select("*")
           .eq("session_id", report.session_id)
           .order("sequence"),
-        supabase
-          .from("session_images")
-          .select("id, sequence, image_url, captured_at")
-          .eq("session_id", report.session_id)
-          .order("sequence"),
+        fetchImageUrls({ data: { sessionId: report.session_id } }).catch(
+          () => ({}) as Record<number, string>,
+        ),
       ]);
 
-      const paths = (images ?? []).map((i) => i.image_url);
-      let signed: Record<number, string> = {};
-      if (paths.length) {
-        const { data: urls } = await supabase.storage
-          .from("classroom-images")
-          .createSignedUrls(paths, 3600);
-        (urls ?? []).forEach((u, idx) => {
-          const seq = images![idx]!.sequence;
-          if (u.signedUrl) signed[seq] = u.signedUrl;
-        });
-      }
+      const signed = (signedResult ?? {}) as Record<number, string>;
 
       return { report, frames: frames ?? [], signed };
     },
