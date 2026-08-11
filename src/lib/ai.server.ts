@@ -95,7 +95,7 @@ export async function analyzeFrame(
   } else if (geminiKey) {
     endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
     authHeaders = { Authorization: `Bearer ${geminiKey}` };
-    model = process.env["GEMINI_MODEL"] || "gemini-2.5-flash";
+    model = process.env["GEMINI_MODEL"] || "gemini-flash-latest";
     strictSchema = false; // Gemini's OpenAI-compatible layer rejects `strict`
   } else {
     endpoint = "https://api.openai.com/v1/chat/completions";
