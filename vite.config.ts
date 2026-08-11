@@ -11,7 +11,16 @@ import { loadEnv } from "vite";
 // into the server process for local development without defining them in the
 // browser bundle.
 const localEnv = loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), "");
-for (const name of ["OPENAI_API_KEY", "OPENAI_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL"] as const) {
+for (const name of [
+  "OPENAI_API_KEY",
+  "OPENAI_MODEL",
+  "GEMINI_API_KEY",
+  "GEMINI_MODEL",
+  "SUPABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_ANON_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY",
+] as const) {
   const value = localEnv[name];
   if (value && !process.env[name]) process.env[name] = value;
 }
