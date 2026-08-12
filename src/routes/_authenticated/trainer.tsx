@@ -289,6 +289,9 @@ function TrainerPage() {
               </button>
               <span className="text-xs text-muted-foreground">
                 {active.images_captured} / {active.images_expected} captures analyzed
+                {(active.images_captured ?? 0) >= (active.images_expected ?? TOTAL_CAPTURES)
+                  ? " · captures complete — end session"
+                  : ""}
               </span>
             </div>
           )}
