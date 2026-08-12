@@ -132,7 +132,7 @@ function TrainerPage() {
   });
 
   const capture = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (sequence?: number) => {
       if (!active) throw new Error("No active session");
       const video = videoRef.current;
       if (!video || !video.videoWidth) throw new Error("Camera is not ready");
@@ -141,14 +141,17 @@ function TrainerPage() {
       canvas.height = video.videoHeight;
       canvas.getContext("2d")?.drawImage(video, 0, 0);
       const imageDataUrl = canvas.toDataURL("image/jpeg", 0.7);
-      return analyzeCapture({
-        data: { sessionId: active.id, sequence: (active.images_captured ?? 0) + 1, imageDataUrl },
-      });
+      const seq = sequence ?? (active.images_captured ?? 0) + 1;
+      return analyzeCapture({ data: { sessionId: active.id, sequence: seq, imageDataUrl } });
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["active-session"] });
+      if (!result?.stored) {
+        toast.error("Frame analyzed but the image was not stored.");
+        return;
+      }
       toast.success(
-        `Frame analyzed · ${result.student_count} students · trainer ${result.trainer_present ? "present" : "absent"}`,
+        `Frame stored & analyzed · ${result.student_count} students · trainer ${result.trainer_present ? "present" : "absent"}`,
       );
     },
     onError: (e: Error) => toast.error(e.message),
@@ -168,17 +171,46 @@ function TrainerPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  // Automatic capture every 10 minutes while the session is active.
+  // Keep a stable handle on the latest capture call so the scheduler below is
+  // never torn down by query refetches (that bug meant no frame was ever taken).
+  const captureRef = useRef(capture);
+  captureRef.current = capture;
+  const doneRef = useRef<Set<number>>(new Set());
+
+  const sessionId = active?.id ?? null;
+  const startedAt = active?.started_at ?? null;
+
   useEffect(() => {
-    if (!active || !streaming) return;
-    const timer = setInterval(
-      () => {
-        if (!capture.isPending) capture.mutate();
-      },
-      10 * 60 * 1000,
-    );
+    doneRef.current = new Set();
+  }, [sessionId]);
+
+  // Capture at class start, then every 10 minutes until the 1-hour class ends.
+  useEffect(() => {
+    if (!sessionId || !startedAt || !streaming) return;
+    const start = new Date(startedAt).getTime();
+
+    const tick = async () => {
+      const elapsedMin = (Date.now() - start) / 60_000;
+      const slot = Math.floor(elapsedMin / CAPTURE_INTERVAL_MINUTES) + 1;
+      if (slot < 1 || slot > TOTAL_CAPTURES) return;
+      if (doneRef.current.has(slot)) return;
+      const video = videoRef.current;
+      if (!video || !video.videoWidth) return; // camera not ready yet — retry next tick
+      const mutation = captureRef.current;
+      if (mutation.isPending) return;
+      doneRef.current.add(slot);
+      try {
+        await mutation.mutateAsync(slot);
+      } catch {
+        doneRef.current.delete(slot); // allow a retry on the next tick
+      }
+    };
+
+    void tick();
+    const timer = setInterval(() => void tick(), 15_000);
     return () => clearInterval(timer);
-  }, [active, streaming, capture]);
+  }, [sessionId, startedAt, streaming]);
+
 
   if (!classroomId) {
     return <EmptyState title="No classroom assigned" description="Ask your institute head to assign a classroom." />;
