@@ -9,7 +9,12 @@ import { PageHeader, EmptyState } from "@/components/StatCard";
 import { FlagBadge, ScoreRing } from "@/components/FlagBadge";
 import { useAuth } from "@/lib/auth";
 import { analyzeCapture, finalizeSession } from "@/lib/monitoring.functions";
-import { TOTAL_CAPTURES, type ComputedReport } from "@/lib/domain";
+import {
+  CAPTURE_INTERVAL_MINUTES,
+  SESSION_DURATION_MINUTES,
+  TOTAL_CAPTURES,
+  type ComputedReport,
+} from "@/lib/domain";
 
 export const Route = createFileRoute("/_authenticated/trainer")({
   component: TrainerPage,
