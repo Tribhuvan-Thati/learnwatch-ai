@@ -272,7 +272,7 @@ function TrainerPage() {
           ) : (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
-                onClick={() => capture.mutate()}
+                onClick={() => capture.mutate(undefined)}
                 disabled={capture.isPending}
                 className="inline-flex items-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-medium disabled:opacity-70"
               >
