@@ -7,8 +7,9 @@ export const ROLE_LABEL: Record<AppRole, string> = {
   trainer: "Trainer",
 };
 
-export const TOTAL_CAPTURES = 13;
+export const TOTAL_CAPTURES = 7;
 export const CAPTURE_INTERVAL_MINUTES = 10;
+export const SESSION_DURATION_MINUTES = 60;
 
 export const REQUIRED_OBJECTS = ["chairs", "desks", "whiteboard"] as const;
 export const BONUS_OBJECTS = ["computers", "projector"] as const;
