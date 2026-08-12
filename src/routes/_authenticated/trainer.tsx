@@ -311,7 +311,10 @@ function TrainerPage() {
               <p className="font-heading text-base font-semibold text-foreground">How monitoring works</p>
               <ol className="mt-3 space-y-2">
                 <li>1. Start the session and allow camera access.</li>
-                <li>2. A frame is captured automatically every 10 minutes ({TOTAL_CAPTURES} total).</li>
+                <li>
+                  2. A frame is captured at class start, then every {CAPTURE_INTERVAL_MINUTES}{" "}
+                  minutes for {SESSION_DURATION_MINUTES / 60} hour ({TOTAL_CAPTURES} total).
+                </li>
                 <li>3. AI detects trainer presence, students and classroom objects.</li>
                 <li>4. Ending the session generates the report and flag.</li>
               </ol>
