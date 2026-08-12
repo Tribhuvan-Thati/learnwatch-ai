@@ -103,7 +103,7 @@ export const analyzeCapture = createServerFn({ method: "POST" })
       .update({ images_captured: (session.images_captured ?? 0) + 1 })
       .eq("id", session.id);
 
-    return analysis;
+    return { ...analysis, stored: true, path };
   });
 
 /** End a session, score it and generate the AI report + notifications. */
